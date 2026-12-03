@@ -1,7 +1,7 @@
 {
   "targetUrl": "http://127.0.0.1:8010",
   "mode": "STANDALONE_CHROMIUM",
-  "timestamp": "2026-12-03T08:36:07.891Z",
+  "timestamp": "2026-12-03T09:16:55.627Z",
   "viewports": {
     "mobile-390x844": {
       "screenshot": "C:\\Users\\user pc\\Desktop\\2026\\IHUB_Egerton_Hackathon\\docs\\visual\\mobile-390x844.png",
@@ -49,6 +49,11 @@
       "id": "open-register-btn",
       "selector": "#open-register-btn",
       "text": "Register Farm"
+    },
+    {
+      "tag": "a",
+      "selector": ".btn-secondary",
+      "text": "Pitch Deck"
     },
     {
       "tag": "button",

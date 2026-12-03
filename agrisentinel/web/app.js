@@ -2,6 +2,7 @@ const state = {
   mode: "synthetic",
   lang: "en",
   selectedFarmId: 1,
+  currentLevel: "LOW",
 };
 
 const els = {
@@ -110,10 +111,15 @@ function renderDetail(d) {
   els.farmScore.textContent = d.farm_score ?? "--";
   els.farmLevel.textContent = d.farm_level;
   els.farmLevel.className = `level-badge level-${d.farm_level}`;
+  state.currentLevel = d.farm_level;
 
   els.smsText.textContent = d.sms_preview.text;
   els.smsMeta.textContent = `${d.sms_preview.length} / 160 GSM-7 chars · ${d.farm.phone_masked}`;
   els.attribution.textContent = d.attribution;
+  els.alertStatus.textContent =
+    d.farm_level === "HIGH" || d.farm_level === "CRITICAL"
+      ? "Eligible for SMS alert"
+      : "Dashboard only (LOW/MEDIUM)";
 
   els.hazardTable.innerHTML = "";
   for (const h of d.hazards) {
@@ -138,6 +144,11 @@ function renderDetail(d) {
   }
 
   els.recList.innerHTML = "";
+  if (state.lang === "sw") {
+    const note = document.createElement("li");
+    note.innerHTML = `<span class="rec-id">SW-POLICY</span>: Swahili translations are pending agronomist review; showing verified English guidance.`;
+    els.recList.appendChild(note);
+  }
   for (const r of d.recommendations) {
     const li = document.createElement("li");
     li.innerHTML = `<span class="rec-id">${r.id}</span>: ${r.text}`;
@@ -148,6 +159,7 @@ function renderDetail(d) {
 
 async function loadAll() {
   clearError();
+  els.attribution.textContent = state.mode === "live" ? "Fetching live Open-Meteo weather..." : "Loading...";
   try {
     const q = `mode=${encodeURIComponent(state.mode)}&lang=${encodeURIComponent(state.lang)}`;
     const [tRes, dRes] = await Promise.all([
@@ -188,7 +200,15 @@ els.sendAlertBtn.addEventListener("click", async () => {
   const q = `mode=${encodeURIComponent(state.mode)}&lang=${encodeURIComponent(state.lang)}`;
   const res = await fetch(`/demo/farms/${state.selectedFarmId}/send-alert?${q}`, { method: "POST" });
   const data = await res.json();
-  els.alertStatus.textContent = `${data.action} (${data.timestamp})`;
+  if (data.action === "send") {
+    els.alertStatus.textContent = `SMS dispatched (${data.timestamp})`;
+  } else if (data.action === "suppress_cooldown") {
+    els.alertStatus.textContent = `Suppressed by 24h cooldown (${data.timestamp})`;
+  } else if (data.level === "HIGH" || data.level === "CRITICAL") {
+    els.alertStatus.textContent = `Already alerted at ${data.level} (${data.timestamp})`;
+  } else {
+    els.alertStatus.textContent = `Held on dashboard — SMS only for HIGH/CRITICAL (${data.timestamp})`;
+  }
 });
 
 els.photoForm.addEventListener("submit", async (e) => {
