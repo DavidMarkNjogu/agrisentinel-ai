@@ -1,0 +1,8 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+numpy>=1.26
+pytest>=8.0
+httpx>=0.27
+# ML (optional, separate image): torch, torchvision
+# Geo (optional): rasterio, shapely, pyproj, pystac-client

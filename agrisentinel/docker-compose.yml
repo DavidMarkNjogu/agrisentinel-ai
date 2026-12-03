@@ -1,0 +1,26 @@
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: agri
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      POSTGRES_DB: agrisentinel
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agri -d agrisentinel"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    environment:
+      AGRI_API_TOKEN: ${AGRI_API_TOKEN:?set AGRI_API_TOKEN in .env}
+      DATABASE_URL: postgresql://agri:${DB_PASSWORD}@db:5432/agrisentinel
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+volumes:
+  pgdata:
