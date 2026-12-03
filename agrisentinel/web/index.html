@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriSentinel AI — Regional Maize Early-Warning Console</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231B6B3A' stroke-width='2'%3E%3Cpath d='M7 20h10'/%3E%3Cpath d='M10 20c5.5-2.5.8-6.4 3-10'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/><path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/><path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+        </svg>
+        <div>
+          <span class="brand-name">AgriSentinel AI</span>
+          <span class="brand-sub">Kenya Maize Early-Warning Console</span>
+        </div>
+      </div>
+
+      <div class="controls" role="toolbar" aria-label="Console controls">
+        <div class="segmented" role="group" aria-label="Weather data source">
+          <button type="button" class="seg-btn active" data-mode="synthetic">Synthetic Demo</button>
+          <button type="button" class="seg-btn" data-mode="live">Live Open-Meteo</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Advisory language">
+          <button type="button" class="seg-btn active" data-lang="en">EN</button>
+          <button type="button" class="seg-btn" data-lang="sw">SW</button>
+        </div>
+
+        <button type="button" class="btn-secondary" id="open-register-btn">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          Register Farm
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="triage-rail" aria-label="Regional farm triage">
+      <section class="rail-section">
+        <div class="section-head">
+          <h2>Regional Risk Mix</h2>
+          <span class="meta-count" id="farm-total">0 farms</span>
+        </div>
+        <div class="severity-bar" id="severity-bar" role="img" aria-label="Proportional farm risk distribution"></div>
+        <div class="severity-legend" id="severity-legend"></div>
+      </section>
+
+      <section class="rail-section">
+        <div class="section-head">
+          <h2>Priority Triage Queue</h2>
+          <span class="meta-note">Highest score first</span>
+        </div>
+        <ul class="farm-list" id="farm-list" role="listbox" aria-label="Monitored farms"></ul>
+      </section>
+    </aside>
+
+    <section class="detail-pane" aria-live="polite">
+      <div class="status-banner hidden" id="error-banner" role="alert"></div>
+
+      <div class="farm-header">
+        <div>
+          <h1 id="farm-name">Loading farm...</h1>
+          <p class="farm-meta" id="farm-meta"></p>
+        </div>
+        <div class="score-cluster">
+          <div class="score-readout">
+            <span class="score-value" id="farm-score">--</span>
+            <span class="score-unit">/ 100</span>
+          </div>
+          <span class="level-badge" id="farm-level">--</span>
+        </div>
+      </div>
+
+      <section class="sms-strip">
+        <div class="sms-copy">
+          <div class="sms-label-row">
+            <span class="label-title">Farmer SMS Preview</span>
+            <span class="meta-note" id="sms-meta">0 / 160 GSM-7 chars</span>
+          </div>
+          <p class="sms-text" id="sms-text">Select a farm to generate alert text.</p>
+        </div>
+        <div class="sms-actions">
+          <button type="button" class="btn-primary" id="send-alert-btn">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+            </svg>
+            Send Test Alert
+          </button>
+          <span class="meta-note" id="alert-dispatch-status">Ready</span>
+        </div>
+      </section>
+
+      <section class="detail-section">
+        <div class="section-head">
+          <h2>Hazard Breakdown &amp; Evidence</h2>
+          <span class="meta-note" id="data-attribution">--</span>
+        </div>
+        <div class="hazard-table" id="hazard-table"></div>
+      </section>
+
+      <div class="two-col-lower">
+        <section class="detail-section">
+          <div class="section-head">
+            <h2>Approved Advisory Actions</h2>
+            <span class="meta-note">Rule-based KB (no chemical doses)</span>
+          </div>
+          <ul class="rec-list" id="rec-list"></ul>
+          <p class="disclaimer" id="disclaimer-text"></p>
+        </section>
+
+        <section class="detail-section">
+          <div class="section-head">
+            <h2>Leaf Photo Triage</h2>
+            <span class="meta-note">Magic-byte &amp; size check</span>
+          </div>
+          <form class="upload-form" id="photo-form">
+            <label class="file-label" for="photo-input">Select JPEG or PNG leaf photo (max 5 MB)</label>
+            <div class="upload-row">
+              <input type="file" id="photo-input" accept="image/jpeg,image/png">
+              <button type="submit" class="btn-secondary">Validate &amp; Queue</button>
+            </div>
+          </form>
+          <p class="upload-status" id="upload-status" aria-live="polite">No photo queued yet.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="modal" id="register-modal" aria-labelledby="modal-title">
+    <form id="register-form" method="dialog" class="modal-body">
+      <div class="section-head">
+        <h2 id="modal-title">Register Maize Farm</h2>
+        <button type="button" class="btn-ghost" id="close-register-btn" aria-label="Close dialog">Close</button>
+      </div>
+      <div class="form-grid">
+        <label>Farm Name
+          <input type="text" name="name" required minlength="2" maxlength="80" placeholder="e.g. Rongai Plot 4">
+        </label>
+        <label>County
+          <input type="text" name="county" required value="Nakuru">
+        </label>
+        <label>Latitude (-5 to 5.5)
+          <input type="number" name="lat" step="0.0001" min="-5" max="5.5" required value="-0.1730">
+        </label>
+        <label>Longitude (33.5 to 42.5)
+          <input type="number" name="lon" step="0.0001" min="33.5" max="42.5" required value="35.8630">
+        </label>
+        <label>Planting Date
+          <input type="date" name="planting_date" required value="2026-01-20">
+        </label>
+      </div>
+      <p class="form-error hidden" id="register-error" role="alert"></p>
+      <div class="modal-actions">
+        <button type="submit" class="btn-primary">Save Farm</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
