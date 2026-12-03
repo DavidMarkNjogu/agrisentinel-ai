@@ -1,53 +1,34 @@
-# Hosting & Live Demo Sharing for the Team (Zero Cost)
+# Hosting AgriSentinel AI for Team Members (No Docker Required)
 
-AgriSentinel AI serves both the **Extension Officer Console** (`/`) and the **4-Slide Pitch Deck** (`/pitch/`) from a single FastAPI process. Below are two 100% free ways to share the live demo with team members or judges—no credit card or paid tier required.
+Team members only need a browser and a clean HTTPS link—no Docker, Python, or local setup required on their side.
+
+One hosted link serves both views:
+- **Extension Officer Console**: `https://<your-url>/`
+- **4-Slide Pitch Deck**: `https://<your-url>/pitch/`
 
 ---
 
-## Option A: Instant Share from Your Laptop (Fastest for Demo Day)
+## Option 1: Persistent Free URL on Render (No Docker, ~2 minutes)
+[render.yaml](../render.yaml) is configured for Render's **free Python runtime** (`plan: free`, zero Docker).
 
-Run the server locally in one terminal:
+1. Push this repository to GitHub (using `gh repo create` or `git push`).
+2. Go to [dashboard.render.com](https://dashboard.render.com) (free account, no card required for free web services).
+3. Click **New +** -> **Blueprint**, select your GitHub repo, and click **Apply**.
+4. Share the generated `https://agrisentinel-ai.onrender.com` link (and `.../pitch/` for slides) with your team.
+   - *Note*: Free Render services sleep after 15 minutes of inactivity and take ~30 seconds to wake on the first request.
 
-```bash
-cd agrisentinel
-uvicorn agrisentinel.api.main:app --host 0.0.0.0 --port 8010
-```
+---
 
-Then share it using either **Cloudflare Quick Tunnel** (works anywhere) or **Local Wi-Fi LAN** (same network):
+## Option 2: Instant Temporary URL Right Now (Zero Signup, Built-in Windows SSH)
+If you want team members to view it immediately from your laptop:
 
-### A1. Public HTTPS URL via Cloudflare Quick Tunnel (Free, No Account)
-1. Install `cloudflared` (one-time):
-   - Windows: `winget install Cloudflare.cloudflared`
-   - macOS: `brew install cloudflared`
-   - Linux: see Cloudflare's `cloudflared` package repo
-2. In a second terminal, run:
-   ```bash
-   cloudflared tunnel --url http://127.0.0.1:8010
+1. Start the app locally:
+   ```powershell
+   $env:PYTHONPATH="C:\Users\user pc\Desktop\2026\IHUB_Egerton_Hackathon\agrisentinel"
+   python -m uvicorn agrisentinel.api.main:app --host 127.0.0.1 --port 8010
    ```
-3. Copy the printed `https://*.trycloudflare.com` URL and share it with the team:
-   - Console: `https://<random>.trycloudflare.com/`
-   - Pitch Deck: `https://<random>.trycloudflare.com/pitch/`
-   - Health check: `https://<random>.trycloudflare.com/health`
-
-> Note: The URL stays live only while your laptop and `cloudflared` terminal remain open.
-
-### A2. Same Wi-Fi / Hotspot (Offline-Friendly)
-1. Find your laptop's local IP (`ipconfig` on Windows, `ip a` / `ifconfig` on Linux/macOS), e.g., `192.168.43.10`.
-2. Team members on the same Wi-Fi/hotspot open:
-   - Console: `http://192.168.43.10:8010/`
-   - Pitch Deck: `http://192.168.43.10:8010/pitch/`
-
----
-
-## Option B: Persistent Free URL on Render (Free Tier, $0)
-
-The repository includes a root [`render.yaml`](../render.yaml) configured for Render's **free** Docker web service (`plan: free`, `healthCheckPath: /health`, and auto-generated `AGRI_API_TOKEN`).
-
-1. Push this repository to a GitHub/GitLab repo.
-2. Sign in to [Render](https://render.com) (free account, no credit card required for free web services).
-3. Click **New +** -> **Blueprint** (or **Web Service**), connect your repo, and Render will automatically detect `render.yaml`.
-4. Click **Apply** to deploy. Once the build finishes, Render gives you a persistent URL like `https://agrisentinel-ai.onrender.com`:
-   - Console: `https://agrisentinel-ai.onrender.com/`
-   - Pitch Deck: `https://agrisentinel-ai.onrender.com/pitch/`
-
-> Note: Render's free tier spins down after ~15 minutes of inactivity. The first request after idle takes ~30–50 seconds to wake up; open the URL 1 minute before presenting to judges.
+2. In a second PowerShell window, run:
+   ```powershell
+   ssh -R 80:127.0.0.1:8010 nokey@localhost.run
+   ```
+3. Copy the `https://...lhr.life` URL printed in the terminal and send it to your team. (Stays live as long as that terminal stays open.)

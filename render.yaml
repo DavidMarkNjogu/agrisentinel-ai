@@ -1,11 +1,13 @@
 services:
   - type: web
     name: agrisentinel-ai
-    runtime: docker
+    runtime: python
     plan: free
-    dockerfilePath: ./agrisentinel/Dockerfile
-    dockerContext: ./agrisentinel
+    buildCommand: pip install -r agrisentinel/requirements.txt
+    startCommand: PYTHONPATH=agrisentinel uvicorn agrisentinel.api.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: AGRI_API_TOKEN
         generateValue: true
