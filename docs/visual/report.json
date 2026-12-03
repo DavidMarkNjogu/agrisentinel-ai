@@ -1,0 +1,91 @@
+{
+  "targetUrl": "http://127.0.0.1:8010",
+  "mode": "STANDALONE_CHROMIUM",
+  "timestamp": "2026-12-03T08:36:07.891Z",
+  "viewports": {
+    "mobile-390x844": {
+      "screenshot": "C:\\Users\\user pc\\Desktop\\2026\\IHUB_Egerton_Hackathon\\docs\\visual\\mobile-390x844.png",
+      "issues": [],
+      "passed": true
+    },
+    "tablet-768x1024": {
+      "screenshot": "C:\\Users\\user pc\\Desktop\\2026\\IHUB_Egerton_Hackathon\\docs\\visual\\tablet-768x1024.png",
+      "issues": [],
+      "passed": true
+    },
+    "desktop-1440x900": {
+      "screenshot": "C:\\Users\\user pc\\Desktop\\2026\\IHUB_Egerton_Hackathon\\docs\\visual\\desktop-1440x900.png",
+      "issues": [],
+      "passed": true
+    }
+  },
+  "consoleErrors": [],
+  "networkFailures": [],
+  "tasteAndDesignAudit": [],
+  "passed": true,
+  "interactiveElements": [
+    {
+      "tag": "button",
+      "selector": ".seg-btn",
+      "text": "Synthetic Demo"
+    },
+    {
+      "tag": "button",
+      "selector": ".seg-btn",
+      "text": "Live Open-Meteo"
+    },
+    {
+      "tag": "button",
+      "selector": ".seg-btn",
+      "text": "EN"
+    },
+    {
+      "tag": "button",
+      "selector": ".seg-btn",
+      "text": "SW"
+    },
+    {
+      "tag": "button",
+      "id": "open-register-btn",
+      "selector": "#open-register-btn",
+      "text": "Register Farm"
+    },
+    {
+      "tag": "button",
+      "selector": ".farm-btn",
+      "text": "Njoro Plot 3\nNakuru · ear"
+    },
+    {
+      "tag": "button",
+      "selector": ".farm-btn",
+      "text": "Soy Ward Plot 7\nUasin Gis"
+    },
+    {
+      "tag": "button",
+      "selector": ".farm-btn",
+      "text": "Kiminini Block B\nTrans Nz"
+    },
+    {
+      "tag": "button",
+      "selector": ".farm-btn",
+      "text": "Kangundo Terrace 2\nMachak"
+    },
+    {
+      "tag": "button",
+      "id": "send-alert-btn",
+      "selector": "#send-alert-btn",
+      "text": "Send Test Alert"
+    },
+    {
+      "tag": "input",
+      "id": "photo-input",
+      "selector": "#photo-input",
+      "text": ""
+    },
+    {
+      "tag": "button",
+      "selector": ".btn-secondary",
+      "text": "Validate & Queue"
+    }
+  ]
+}
