@@ -74,3 +74,12 @@ class TestApi(unittest.TestCase):
         self.assertEqual(a2.status_code, 200)
         self.assertEqual(a2.json()["action"], "none")
         self.assertEqual(self.client.get("/demo/farms/999").status_code, 404)
+
+    def test_static_console_and_pitch_deck_served(self):
+        console = self.client.get("/")
+        self.assertEqual(console.status_code, 200)
+        self.assertIn("AgriSentinel", console.text)
+
+        pitch = self.client.get("/pitch/")
+        self.assertEqual(pitch.status_code, 200)
+        self.assertIn("AgriSentinel AI", pitch.text)

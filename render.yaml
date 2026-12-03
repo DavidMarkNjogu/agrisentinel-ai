@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: agrisentinel-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./agrisentinel/Dockerfile
+    dockerContext: ./agrisentinel
+    healthCheckPath: /health
+    envVars:
+      - key: AGRI_API_TOKEN
+        generateValue: true

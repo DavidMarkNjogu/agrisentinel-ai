@@ -195,6 +195,14 @@ async def demo_upload_photo(fid: int, file: UploadFile = File(...)) -> dict:
     return await upload_photo(fid, file)
 
 
-_WEB_DIR = Path(__file__).resolve().parents[2] / "web"
+_BASE_DIR = Path(__file__).resolve().parents[2]
+_PITCH_DIR = next(
+    (p for p in (_BASE_DIR / "pitch-deck", _BASE_DIR.parent / "pitch-deck") if p.is_dir()),
+    None,
+)
+if _PITCH_DIR is not None:
+    app.mount("/pitch", StaticFiles(directory=str(_PITCH_DIR), html=True), name="pitch")
+
+_WEB_DIR = _BASE_DIR / "web"
 if _WEB_DIR.is_dir():
     app.mount("/", StaticFiles(directory=str(_WEB_DIR), html=True), name="web")
